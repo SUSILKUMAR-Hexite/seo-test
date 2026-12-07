@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /blog/
+Disallow: /css/
+Disallow: /js/
+Disallow: /images/
+Allow: /index.html
+
+Sitemap: http://www.freshnestdecor-demo.com/sitemap_index.xml
