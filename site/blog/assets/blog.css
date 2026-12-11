@@ -147,7 +147,7 @@ body.bl{margin:0;font-family:var(--bl-font);color:var(--bl-text);background:#fff
 .bl-end p{margin:0 0 12px}
 .bl-tags{display:flex;flex-wrap:wrap;gap:8px}
 .bl-tags span{font-size:13.5px;color:var(--bl-brand);background:var(--bl-soft);border:1px solid #d6e7f3;border-radius:999px;padding:5px 12px}
-.bl-foot{background:#0b1726;color:#c7d2e0;font-size:14px}.bl-foot .bl-wrap{padding:22px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.bl-foot a{color:#fff}
+.bl-foot{background:#0b1726;color:#c7d2e0;font-size:14px}.bl-foot .bl-legal{display:flex;flex-wrap:wrap;gap:6px 16px;width:100%}.bl-foot .bl-legal a{color:#c7d2e0}.bl-foot .bl-legal a:hover{color:#fff}.bl-foot .bl-wrap{padding:22px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.bl-foot a{color:#fff}
 
 /* blog index */
 .bl-ihero{background:var(--bl-soft);border-bottom:1px solid var(--bl-line)}.bl-ihero .bl-wrap{padding-top:48px;padding-bottom:40px}
