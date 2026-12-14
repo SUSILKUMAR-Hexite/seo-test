@@ -59,4 +59,42 @@
     set("playing");
   });
   window.addEventListener("pagehide", function () { synth.cancel(); });
+
+  // the Enquire Now form of the built-in blog: checked here and on the server, sent as JSON, answered in place
+  doc.querySelectorAll("form[data-bl-enquiry]").forEach(function (f) {
+    var msg = f.querySelector(".bl-enq-msg"), btn = f.querySelector("button[type=submit]");
+    var rules = {
+      name: function (v) { return v.trim() ? "" : "Please enter your name."; },
+      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Please enter a valid email address."; },
+      phone: function (v) { var n = v.replace(/\D/g, "").length; return n >= 10 && n <= 13 ? "" : "Please enter a valid phone number."; }
+    };
+    var show = function (inp, text) {
+      var err = inp.closest("label").querySelector(".err");
+      inp.setAttribute("aria-invalid", text ? "true" : "false");
+      if (err) { err.textContent = text; err.hidden = !text; }
+    };
+    Object.keys(rules).forEach(function (k) { var inp = f.elements[k]; if (inp) inp.addEventListener("input", function () { show(inp, ""); }); });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var bad = null;
+      Object.keys(rules).forEach(function (k) { var inp = f.elements[k], t = inp ? rules[k](inp.value) : ""; if (inp) show(inp, t); if (t && !bad) bad = inp; });
+      if (bad) { bad.focus(); return; }
+      var data = {};
+      ["name", "email", "phone", "courseOfInterest", "blogSlug", "website"].forEach(function (k) { if (f.elements[k]) data[k] = f.elements[k].value; });
+      data.pageUrl = location.href.split("#")[0];  // the article the enquiry came from (a form on the member's own site)
+      var h1 = doc.querySelector("h1"); data.postTitle = h1 ? h1.textContent.trim() : doc.title;
+      msg.hidden = true; btn.disabled = true;
+      fetch(f.getAttribute("action"), { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" }, body: JSON.stringify(data), credentials: "same-origin" })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) throw { srv: res.j.error || res.j.message || "" };
+          var box = doc.createElement("div"); box.className = "bl-enq-ok"; box.setAttribute("role", "status");
+          var ck = doc.createElement("div"); ck.className = "ck"; ck.textContent = "\u2713";
+          var h = doc.createElement("h3"); h.textContent = f.getAttribute("data-ok-title") || "Thank you!";
+          var p = doc.createElement("p"); p.textContent = f.getAttribute("data-ok-text") || "";
+          box.appendChild(ck); box.appendChild(h); box.appendChild(p); f.replaceWith(box);
+        })
+        .catch(function (e) { msg.textContent = (e && e.srv) || "We couldn't send your enquiry. Please try again."; msg.hidden = false; btn.disabled = false; });
+    });
+  });
 })();
