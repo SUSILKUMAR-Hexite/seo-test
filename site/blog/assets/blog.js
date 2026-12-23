@@ -1,6 +1,16 @@
 /* SearchuSEO default blog layout: the guide follows the reading position, share links, copy link, and "Listen to this article"
    with the browser's own voice (nothing is sent anywhere). No inline scripts, so it works under a strict Content-Security-Policy. */
 (function () {
+  // Where this visit came from: the referring site and tagged-link parameters (utm_*, ad-click ids), kept for the visit (sessionStorage).
+  function visitSource() {
+    var q = location.search.slice(1).split("&").filter(function (x) { return /^(utm_(source|medium|campaign)|gclid|msclkid|gbraid|wbraid|dclid|fbclid|igshid|li_fat_id|ttclid)=/.test(x); }).join("&");
+    var r = document.referrer || "", h = ""; try { h = r ? new URL(r).host : ""; } catch (e) { /* bad referrer */ }
+    var s = null; try { s = JSON.parse(sessionStorage.getItem("sus_src") || "null"); } catch (e) { /* storage blocked */ }
+    if (!s || q || (h && h !== location.host)) { s = { r: r, q: q }; try { sessionStorage.setItem("sus_src", JSON.stringify(s)); } catch (e) { /* storage blocked */ } }
+    return s;
+  }
+  try { visitSource(); } catch (e) { /* never break the page */ }
+
   "use strict";
   var doc = document, url = (doc.querySelector('link[rel="canonical"]') || {}).href || location.href;
   var title = (doc.querySelector("h1") || {}).textContent || doc.title;
@@ -83,6 +93,7 @@
       ["name", "email", "phone", "courseOfInterest", "blogSlug", "website"].forEach(function (k) { if (f.elements[k]) data[k] = f.elements[k].value; });
       data.pageUrl = location.href.split("#")[0];  // the article the enquiry came from (a form on the member's own site)
       var h1 = doc.querySelector("h1"); data.postTitle = h1 ? h1.textContent.trim() : doc.title;
+      var src = visitSource(); data.ref = src.r || ""; data.utm = src.q || "";  // where the visitor came from (Leads > Revenue)
       msg.hidden = true; btn.disabled = true;
       fetch(f.getAttribute("action"), { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" }, body: JSON.stringify(data), credentials: "same-origin" })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
